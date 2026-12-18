@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { LoadingScreen } from './components/LoadingScreen'
 import { useMousePosition } from './hooks/useMousePosition'
 import { useKeyboardControls } from './hooks/useKeyboardControls'

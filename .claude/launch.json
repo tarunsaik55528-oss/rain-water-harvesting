@@ -1,0 +1,9 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "render-live",
+      "url": "https://rain-water-harvesting-v9u4.onrender.com"
+    }
+  ]
+}
