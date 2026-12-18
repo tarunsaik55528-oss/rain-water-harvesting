@@ -2,16 +2,9 @@ import React, { useRef, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
-export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
+function TankContent({ fillPercentage }) {
   const tankRef = useRef()
   const waterRef = useRef()
-
-  const fillPercentage = storageCapacity > 0 ? Math.min((litres / storageCapacity) * 100, 100) : 0
-
-  useEffect(() => {
-    if (!tankRef.current) return
-    tankRef.current.rotation.y += 0.005
-  }, [])
 
   useFrame(() => {
     if (!waterRef.current) return
@@ -24,11 +17,7 @@ export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapac
   })
 
   return (
-    <Canvas
-      camera={{ position: [0, 10, 30], fov: 45 }}
-      gl={{ antialias: true, alpha: true }}
-      shadows
-    >
+    <>
       <ambientLight intensity={0.4} />
       <directionalLight position={[20, 30, 20]} intensity={1.2} castShadow />
       <pointLight position={[-20, 10, 20]} intensity={0.8} color="#35C9E8" distance={100} decay={1} />
@@ -53,7 +42,7 @@ export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapac
 
       {/* Water level */}
       <mesh ref={waterRef} position={[0, -5, 0]} receiveShadow castShadow>
-        <cylinderGeometry args={[7.8, fillPercentage / 100 * 20, 7.8, 32]} />
+        <cylinderGeometry args={[7.8, 1, 7.8, 32]} />
         <meshStandardMaterial
           color="#35C9E8"
           roughness={0.15}
@@ -76,6 +65,20 @@ export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapac
           <meshStandardMaterial color="#F87171" roughness={0.2} metalness={0.1} />
         </mesh>
       )}
+    </>
+  )
+}
+
+export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
+  const fillPercentage = storageCapacity > 0 ? Math.min((litres / storageCapacity) * 100, 100) : 0
+
+  return (
+    <Canvas
+      camera={{ position: [0, 10, 30], fov: 45 }}
+      gl={{ antialias: true, alpha: true }}
+      shadows
+    >
+      <TankContent fillPercentage={fillPercentage} />
     </Canvas>
   )
 }
