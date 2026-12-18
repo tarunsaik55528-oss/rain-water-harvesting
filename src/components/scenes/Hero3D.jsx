@@ -1,9 +1,12 @@
-import React, { useRef, useMemo } from 'react'
+import React, { useRef, useMemo, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CanvasErrorBoundary } from './WebGLFallback'
 
-// Rain particle system using BufferGeometry + Points
+// ==========================================
+// RAIN PARTICLE SYSTEM — InstancedMesh for performance
+// ==========================================
+
 function RainSystem({ count = 2000, rainSpeed = 1.2, wind = 0.05 }) {
   const pointsRef = useRef()
 
@@ -56,7 +59,10 @@ function RainSystem({ count = 2000, rainSpeed = 1.2, wind = 0.05 }) {
   )
 }
 
-// Rooftop surface
+// ==========================================
+// ROOFTOP SURFACE
+// ==========================================
+
 function RooftopSurface() {
   return (
     <mesh
@@ -75,7 +81,10 @@ function RooftopSurface() {
   )
 }
 
-// Gutter system
+// ==========================================
+// GUTTER SYSTEM
+// ==========================================
+
 function GutterSystem() {
   return (
     <>
@@ -95,7 +104,7 @@ function GutterSystem() {
           metalness={0.2}
         />
       </mesh>
-      <mesh position={[28, -24, -20]} receiveShadow castShadow>
+      <mesh position={[28, -22, -20]} receiveShadow castShadow>
         <boxGeometry args={[4, 4, 4]} />
         <meshStandardMaterial
           color="#0D6B70"
@@ -115,7 +124,10 @@ function GutterSystem() {
   )
 }
 
-// Storage tank with fill level
+// ==========================================
+// STORAGE TANK
+// ==========================================
+
 function StorageTank({ fillPercentage = 0 }) {
   const waterRef = useRef()
 
@@ -161,6 +173,10 @@ function StorageTank({ fillPercentage = 0 }) {
   )
 }
 
+// ==========================================
+// LIGHTS SETUP
+// ==========================================
+
 function Lights() {
   return (
     <>
@@ -177,21 +193,49 @@ function Lights() {
   )
 }
 
-const InnerCanvas = () => (
-  <Canvas
-    shadows
-    camera={{ position: [0, 25, 40], fov: 45 }}
-    gl={{ antialias: true, alpha: true }}
-  >
-    <Lights />
-    <RainSystem count={2500} rainSpeed={1.5} wind={0.08} />
-    <RooftopSurface />
-    <GutterSystem />
-    <StorageTank fillPercentage={35} />
-  </Canvas>
-)
+// ==========================================
+// MAIN HERO CANVAS WITH RAIN/BECOMES/RESOURCE ANIMATION
+// ==========================================
 
-export default function Hero3D() {
+export default function Hero3D({ onCalculateClick }) {
+  // Typography animation state — cycles through RAIN → BECOMES → RESOURCE
+  const [typographyPhase, setTypographyPhase] = useState(0)
+
+  useFrame((state, delta) => {
+    const clock = state.clock
+    if (clock) {
+      const cycleProgress = (clock.getElapsedTime() * 0.2) % 1
+      setTypographyPhase(Math.floor(cycleProgress * 3))
+    }
+  })
+
+  const InnerCanvas = () => (
+    <Canvas
+      shadows
+      camera={{ position: [0, 25, 40], fov: 45 }}
+      gl={{ antialias: true, alpha: true }}
+    >
+      <Lights />
+      <RainSystem count={2500} rainSpeed={1.5} wind={0.08} />
+      <RooftopSurface />
+      <GutterSystem />
+      <StorageTank fillPercentage={35} />
+    </Canvas>
+  )
+
+  const typographyLabels = ['RAIN', 'BECOMES', 'RESOURCE']
+  const typographySubtitles = [
+    'Precipitation begins over the catchment surface',
+    'Rain falls on rooftop catchment — every drop has potential',
+    'Water collected, filtered, and stored for later use'
+  ]
+
+  const labelColors = {
+    RAIN: '#3B82F6',
+    BECOMES: '#67C3F7',
+    RESOURCE: '#F8F9FA'
+  }
+
   return (
     <CanvasErrorBoundary
       fallback={
@@ -199,13 +243,120 @@ export default function Hero3D() {
           <h3>WebGL Not Available</h3>
           <p>Interactive 3D mode is unavailable on this device.</p>
           <p>The full calculator and project information remain available.</p>
-          <button onClick={() => { window.location.hash = '#calculator'; }}>
+          <button onClick={() => { if (onCalculateClick) onCalculateClick(); window.location.hash = '#calculator'; }}>
             Go to Calculator
           </button>
         </div>
       }
     >
       <InnerCanvas />
+
+      {/* Cinematic "RAIN/BECOMES/RESOURCE" typography */}
+      <div className="hero-typography" style={{
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        textAlign: 'center',
+        width: '100%',
+        pointerEvents: 'none'
+      }}>
+        <h1
+          style={{
+            fontFamily: "'Libre Baskerville', serif",
+            fontSize: 'clamp(5rem, 12vw, 8rem)',
+            fontWeight: 900,
+            lineHeight: 1.05,
+            marginBottom: '1rem',
+            letterSpacing: '-0.08em',
+            background: 'linear-gradient(135deg, #3B82F6, #67C3F7)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            letterSpacing: '-0.08em'
+          }}
+        >
+          {typographyLabels.map((label, i) =>
+            i <= typographyPhase ? (
+              <span key={i} style={{ display: 'block', color: labelColors[label] }}>
+                {label}
+              </span>
+            ) : (
+              <span key={i} style={{ display: 'none' }}>
+                {label}
+              </span>
+            )
+          )}
+        </h1>
+
+        <p
+          style={{
+            fontSize: 'clamp(1rem, 2.5vw, 1.25rem)',
+            lineHeight: 1.8,
+            color: '#CBD5E1',
+            marginBottom: '2rem',
+            maxWidth: '720px',
+            marginLeft: 'auto',
+            marginRight: 'auto'
+          }}
+        >
+          {typographyLabels.map((label, i) =>
+            i <= typographyPhase ? (
+              <span key={i} style={{ display: 'block' }}>
+                {typographySubtitles[i]}
+              </span>
+            ) : (
+              <span key={i} style={{ display: 'none' }}>
+                {typographySubtitles[i]}
+              </span>
+            )
+          )}
+        </p>
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1rem',
+            alignItems: 'center',
+            marginTop: '2rem'
+          }}
+        >
+          <button
+            onClick={onCalculateClick}
+            style={{
+              padding: '1rem 2rem',
+              background: 'linear-gradient(135deg, #38BDF8, #67C3F7)',
+              color: '#0A0F1A',
+              fontFamily: "'Libre Baskerville', serif",
+              fontSize: '1rem',
+              fontWeight: 700,
+              borderRadius: 8,
+              transition: 'background 0.3s, transform 0.3s, box-shadow 0.3s',
+              boxShadow: '0 4px 24px rgba(58, 168, 199, 0.35)',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            Calculate Harvest
+          </button>
+          <button
+            style={{
+              padding: '1rem 2rem',
+              background: 'transparent',
+              color: '#F8F9FA',
+              border: '1px solid rgba(30, 58, 95, 0.3)',
+              fontFamily: "'Libre Baskerville', serif",
+              fontSize: '1rem',
+              fontWeight: 600,
+              borderRadius: 8,
+              transition: 'all 0.3s',
+              marginTop: '0'
+            }}
+          >
+            Explore the System
+          </button>
+        </div>
+      </div>
     </CanvasErrorBoundary>
   )
 }

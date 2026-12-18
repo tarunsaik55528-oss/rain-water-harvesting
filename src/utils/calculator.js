@@ -9,7 +9,7 @@ export function calculateHarvest(rainfall, roofArea, runoffCoefficient) {
     return { litres: NaN, kilolitres: NaN, error: 'Values cannot be negative' }
   }
   if (roofArea === 0) {
-    return { litres: 0, kilolitres: 0, error: null }
+    return { litres: 0, kilolitres: 0, error: 'Roof area cannot be zero' }
   }
 
   // Calculate: rainfall (mm) * roofArea (m²) * runoffCoefficient

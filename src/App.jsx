@@ -13,6 +13,7 @@ import AboutSection from './components/AboutSection'
 import { calculateHarvest, calculateKilolitres, calculateStorageCoverage } from './utils/calculator'
 import './index.css'
 
+// Section definitions matching the 9 cinematic stages
 const SECTIONS = [
   { id: 'hero', label: 'Home', order: 1 },
   { id: 'rain', label: 'Rain', order: 2 },
@@ -34,6 +35,7 @@ export default function App() {
   const [calculation, setCalculation] = useState(null)
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
   const [activeSection, setActiveSection] = useState('hero')
+  const [calculationValues, setCalculationValues] = useState(null)
 
   useEffect(() => {
     const updateMobile = () => setIsMobile(window.innerWidth <= 768)
@@ -70,6 +72,7 @@ export default function App() {
 
     if (error) {
       // Don't blank the page - errors are shown in the calculator UI
+      setCalculationValues(values)
       return
     }
 
@@ -123,11 +126,9 @@ export default function App() {
           isMobile={isMobile}
         />
 
-        {/* Hero Section with immersive 3D */}
+        {/* ===================== HERO SECTION ===================== */}
         <section className="section hero" id="hero" aria-label="Hero section">
-          <div className="hero-canvas">
-            <Hero3D />
-          </div>
+          <Hero3D onCalculateClick={handleOpenCalculator} />
           <div className="hero-content">
             <span className="hero-eyebrow">Future Water Intelligence</span>
             <h1 className="hero-title">
@@ -149,7 +150,7 @@ export default function App() {
           <span className="scroll-hint">Scroll to explore <span>▼</span></span>
         </section>
 
-        {/* Scroll Storytelling Sections */}
+        {/* ===================== STAGE 1: RAIN ===================== */}
         <section className="section system-section" id="rain" aria-label="Rain section">
           <div className="section-content">
             <div className="system-content">
@@ -163,12 +164,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">01</span>
-                <System3D sceneType="clouds" />
+                <System3D sceneType="rain" litres={calculation?.litres || 0} kilolitres={calculation?.kilolitres || 0} storageCapacity={calculation?.storageCapacity || 10000} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* ===================== STAGE 2: ROOFTOP ===================== */}
         <section className="section system-section" id="rooftop" aria-label="Rooftop section">
           <div className="section-content">
             <div className="system-content reverse">
@@ -182,12 +184,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">02</span>
-                <System3D sceneType="roof" />
+                <System3D sceneType="roof" litres={calculation?.litres || 0} kilolitres={calculation?.kilolitres || 0} storageCapacity={calculation?.storageCapacity || 10000} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* ===================== STAGE 3: COLLECTION ===================== */}
         <section className="section system-section" id="collection" aria-label="Collection section">
           <div className="section-content">
             <div className="system-content">
@@ -201,12 +204,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">03</span>
-                <System3D sceneType="gutter" />
+                <System3D sceneType="collection" litres={calculation?.litres || 0} kilolitres={calculation?.kilolitres || 0} storageCapacity={calculation?.storageCapacity || 10000} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* ===================== STAGE 4: FIRST FLUSH ===================== */}
         <section className="section system-section" id="first-flush" aria-label="First flush section">
           <div className="section-content">
             <div className="system-content reverse">
@@ -220,12 +224,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">04</span>
-                <System3D sceneType="default" />
+                <System3D sceneType="first-flush" litres={calculation?.litres || 0} kilolitres={calculation?.kilolitres || 0} storageCapacity={calculation?.storageCapacity || 10000} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* ===================== STAGE 5: FILTRATION ===================== */}
         <section className="section system-section" id="filtration" aria-label="Filtration section">
           <div className="section-content">
             <div className="system-content">
@@ -239,12 +244,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">05</span>
-                <System3D sceneType="default" />
+                <System3D sceneType="filtration" litres={calculation?.litres || 0} kilolitres={calculation?.kilolitres || 0} storageCapacity={calculation?.storageCapacity || 10000} />
               </div>
             </div>
           </div>
         </section>
 
+        {/* ===================== STAGE 6: STORAGE ===================== */}
         <section className="section system-section" id="storage" aria-label="Storage section">
           <div className="section-content">
             <div className="system-content reverse">
@@ -268,7 +274,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Calculator Section */}
+        {/* ===================== STAGE 7: CALCULATOR ===================== */}
         <section className="section calculator-section" id="calculator" aria-label="Calculator section">
           <div className="section-content">
             <div className="section-header">
@@ -285,6 +291,7 @@ export default function App() {
                   onCalculate={handleCalculate}
                   onClose={handleCloseCalculator}
                   isMobile={isMobile}
+                  initialValues={calculationValues}
                 />
                 {showResult && (
                   <ResultDisplay
@@ -305,6 +312,41 @@ export default function App() {
           </div>
         </section>
 
+        {/* ===================== STAGE 8: WATER SAVED ===================== */}
+        <section className="section" id="water-saved" aria-label="Water saved section">
+          <div className="section-content">
+            <div className="section-header">
+              <span className="section-eyebrow">Water Saved</span>
+              <h2>Celebrating Your Impact</h2>
+              <p>
+                Based on your inputs, here's the potential harvest from your rooftop.
+                Every drop counts toward a more water-resilient future.
+              </p>
+            </div>
+            <div className="system-content">
+              <div className="system-text">
+                <h3>Harvest Estimate</h3>
+                <p>
+                  Based on your roof dimensions and local rainfall patterns, the estimated
+                  rainwater harvest can provide stored water for non-potable uses.
+                </p>
+                <div className="result-formula">
+                  Formula: <strong>rainfall (mm) × roof area (m²) × runoff coefficient</strong>
+                </div>
+              </div>
+              <div className="system-visual">
+                <System3D
+                  sceneType="water-saved"
+                  litres={calculation?.litres || 0}
+                  kilolitres={calculation?.kilolitres || 0}
+                  storageCapacity={calculation?.storageCapacity || 10000}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===================== STAGE 9: AWARENESS ===================== */}
         <section className="section" id="awareness" aria-label="Awareness section">
           <AwarenessSection />
         </section>
