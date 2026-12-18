@@ -1,4 +1,5 @@
 import React, { useRef, useMemo } from 'react'
+import { Canvas } from '@react-three/fiber'
 
 const RAIN_COUNT = 1500
 
