@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function AwarenessSection() {
   const [shownSections, setShownSections] = useState(new Set())

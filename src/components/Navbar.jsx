@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useMousePosition } from '../hooks/useMousePosition'
 import { useKeyboardControls } from '../hooks/useKeyboardControls'
 import { useTouchInteraction } from '../hooks/useTouchInteraction'
