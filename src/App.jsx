@@ -1,51 +1,67 @@
 import { useState, useEffect, useCallback } from 'react'
-import { LoadingScreen } from './components/LoadingScreen'
-import { useMousePosition } from './hooks/useMousePosition'
-import { useKeyboardControls } from './hooks/useKeyboardControls'
-import { useTouchInteraction } from './hooks/useTouchInteraction'
-import { calculateHarvest, calculateKilolitres, calculateStorageCoverage } from './utils/calculator'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import Hero3D from './components/scenes/Hero3D'
+import System3D from './components/scenes/System3D'
+import StorageTank3D from './components/scenes/StorageTank3D'
 import Navbar from './components/Navbar'
 import CalculatorForm from './components/CalculatorForm'
 import ResultDisplay from './components/ResultDisplay'
 import AwarenessSection from './components/AwarenessSection'
 import SurveySection from './components/SurveySection'
 import AboutSection from './components/AboutSection'
-import RooftopScene from './components/RooftopScene'
-import StorageTankScene from './components/StorageTankScene'
+import { calculateHarvest, calculateKilolitres, calculateStorageCoverage } from './utils/calculator'
 import './index.css'
+
+const SECTIONS = [
+  { id: 'hero', label: 'Home', order: 1 },
+  { id: 'rain', label: 'Rain', order: 2 },
+  { id: 'rooftop', label: 'Rooftop', order: 3 },
+  { id: 'collection', label: 'Collection', order: 4 },
+  { id: 'first-flush', label: 'First Flush', order: 5 },
+  { id: 'filtration', label: 'Filtration', order: 6 },
+  { id: 'storage', label: 'Storage', order: 7 },
+  { id: 'calculator', label: 'Calculator', order: 8 },
+  { id: 'result', label: 'Result', order: 9 },
+  { id: 'awareness', label: 'Awareness', order: 10 },
+  { id: 'survey', label: 'Survey', order: 11 },
+  { id: 'about', label: 'About', order: 12 },
+]
 
 export default function App() {
   const [showCalculator, setShowCalculator] = useState(false)
   const [showResult, setShowResult] = useState(false)
   const [calculation, setCalculation] = useState(null)
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768)
-  const [showLoading, setShowLoading] = useState(true)
-
-  const { x, y } = useMousePosition()
+  const [activeSection, setActiveSection] = useState('hero')
 
   useEffect(() => {
     const updateMobile = () => setIsMobile(window.innerWidth <= 768)
     window.addEventListener('resize', updateMobile)
     return () => window.removeEventListener('resize', updateMobile)
-
-    // Hide loading screen after animation completes
-    const timer = setTimeout(() => setShowLoading(false), 1800)
-    return () => clearTimeout(timer)
   }, [])
 
-  useKeyboardControls((key) => {
-    // Global keyboard shortcuts
-    if (key === 'Escape') {
-      setShowResult(false)
-    }
-  }, [])
+  // Scroll-based active section tracking
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id)
+          }
+        })
+      },
+      { threshold: 0.15, rootMargin: '-10% 0% -50% 0%' }
+    )
 
-  useTouchInteraction({
-    onTap: () => {},
+    const sections = document.querySelectorAll('section[id]')
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   }, [])
 
   const handleCalculate = useCallback((values) => {
     const { roofArea, rainfall, runoffCoefficient, storageCapacity } = values
+
     const { litres, kilolitres, error } = calculateHarvest(
       Number(rainfall),
       Number(roofArea),
@@ -53,6 +69,7 @@ export default function App() {
     )
 
     if (error) {
+      // Don't blank the page - errors are shown in the calculator UI
       return
     }
 
@@ -77,103 +94,218 @@ export default function App() {
       coverageClass,
     })
     setShowResult(true)
+    setShowCalculator(false)
+
+    // Scroll to result section
+    setActiveSection('result')
   }, [])
 
+  const handleCloseResult = () => {
+    setShowResult(false)
+    setActiveSection('calculator')
+  }
+
+  const handleOpenCalculator = () => {
+    setShowCalculator(true)
+    setActiveSection('calculator')
+  }
+
+  const handleCloseCalculator = () => {
+    setShowCalculator(false)
+  }
+
   return (
-    <div className="app" style={{ '--mouse-x': `${x}px`, '--mouse-y': `${y}px` }}>
-      {showLoading && <LoadingScreen />}
+    <StrictMode>
+      <div className="app">
+        <Navbar
+          activeSection={activeSection}
+          onCalculateClick={handleOpenCalculator}
+          isMobile={isMobile}
+        />
 
-      <Navbar
-        onCalculateClick={() => setShowCalculator(true)}
-        isMobile={isMobile}
-        setIsMobile={setIsMobile} />
-
-      {showCalculator && !showResult && (
-        <div className="overlay-panel calculator-overlay">
-          <CalculatorForm
-            onCalculate={handleCalculate}
-            onClose={() => setShowCalculator(false)}
-            isMobile={isMobile} />
-        </div>
-      )}
-
-      {showResult && (
-        <div className="overlay-panel result-overlay">
-          <ResultDisplay
-            calculation={calculation}
-            onClose={() => setShowResult(false)}
-            isMobile={isMobile} />
-        </div>
-      )}
-
-      <main className="main-content">
+        {/* Hero Section with immersive 3D */}
         <section className="section hero" id="hero" aria-label="Hero section">
-          <div className="hero-overlay" />
+          <div className="hero-canvas">
+            <Hero3D />
+          </div>
           <div className="hero-content">
-            <h1>RAINWATER</h1>
-            <h1>HARVESTING</h1>
-            <h2>FEASIBILITY & AWARENESS TOOL</h2>
-            <p className="subheading">
-              Explore how much rainwater your rooftop could potentially harvest
+            <span className="hero-eyebrow">Future Water Intelligence</span>
+            <h1 className="hero-title">
+              Turn Rain Into <span className="highlight">Stored Water.</span>
+            </h1>
+            <p className="hero-subtitle">
+              Explore how rooftop rainwater harvesting can capture, filter and store rainwater —
+              and estimate your potential harvest.
             </p>
-            <button className="calc-btn" onClick={() => setShowCalculator(true)}>
-              CALCULATE YOUR POTENTIAL
-            </button>
-            <p className="scroll-indicator">Scroll to explore</p>
+            <div className="hero-actions">
+              <button className="btn-primary" onClick={handleOpenCalculator}>
+                Calculate Harvest
+              </button>
+              <button className="btn-secondary" onClick={() => setActiveSection('rain')}>
+                Explore the System
+              </button>
+            </div>
           </div>
+          <span className="scroll-hint">Scroll to explore <span>▼</span></span>
         </section>
 
-        <section className="section rooftop-section" id="rooftop" aria-label="Rooftop section">
-          <div className="rooftop-grid">
-            <RooftopScene
-              onRooftopClick={() => {/* Show rooftop info */}} />
-            <div className="rooftop-info">
-              <h3>ROOFTOP CATCHMENT</h3>
-              <p>
-                Rain falling on the horizontal catchment area can be collected and conveyed
-                for storage or suitable recharge. The calculator estimates potential harvest
-                based on roof area, rainfall and runoff coefficient.
-              </p>
+        {/* Scroll Storytelling Sections */}
+        <section className="section system-section" id="rain" aria-label="Rain section">
+          <div className="section-content">
+            <div className="system-content">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 1</span>
+                <h3>Rain Falls</h3>
+                <p>
+                  Precipitation begins over the catchment surface. Every millimetre of rain
+                  that lands on your roof represents potential harvested water.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">01</span>
+                <System3D sceneType="clouds" />
+              </div>
             </div>
           </div>
         </section>
 
+        <section className="section system-section" id="rooftop" aria-label="Rooftop section">
+          <div className="section-content">
+            <div className="system-content reverse">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 2</span>
+                <h3>Rooftop Catchment</h3>
+                <p>
+                  Rain falls on the horizontal catchment area. The roof material determines
+                  how much runoff is collected versus absorbed or lost.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">02</span>
+                <System3D sceneType="roof" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section system-section" id="collection" aria-label="Collection section">
+          <div className="section-content">
+            <div className="system-content">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 3</span>
+                <h3>Water Collection</h3>
+                <p>
+                  Collected rainwater flows through gutters and downpipes toward the storage
+                  system, guided by gravity and careful design.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">03</span>
+                <System3D sceneType="gutter" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section system-section" id="first-flush" aria-label="First flush section">
+          <div className="section-content">
+            <div className="system-content reverse">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 4</span>
+                <h3>First-Flush Diversion</h3>
+                <p>
+                  The initial runoff carries dust and debris from the roof. A first-flush
+                  arrangement diverts this dirty water before it reaches storage.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">04</span>
+                <System3D sceneType="default" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section system-section" id="filtration" aria-label="Filtration section">
+          <div className="section-content">
+            <div className="system-content">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 5</span>
+                <h3>Filtration</h3>
+                <p>
+                  Suitable filtration reduces suspended impurities before water enters the
+                  storage tank, ensuring cleaner stored water.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">05</span>
+                <System3D sceneType="default" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section system-section" id="storage" aria-label="Storage section">
+          <div className="section-content">
+            <div className="system-content reverse">
+              <div className="system-text">
+                <span className="system-eyebrow">Stage 6</span>
+                <h3>Storage Tank</h3>
+                <p>
+                  Filtered water is stored in tanks for later use. The tank fill level below
+                  responds to your calculator result.
+                </p>
+              </div>
+              <div className="system-visual">
+                <span className="system-number">06</span>
+                <StorageTank3D
+                  litres={calculation?.litres || 0}
+                  kilolitres={calculation?.kilolitres || 0}
+                  storageCapacity={calculation?.storageCapacity || 10000}
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Calculator Section */}
         <section className="section calculator-section" id="calculator" aria-label="Calculator section">
-          <div className="section-header">
-            <h2>Calculate Your Potential</h2>
-            <p>Estimate rooftop rainwater harvesting potential</p>
-          </div>
-          <CalculatorForm onCalculate={handleCalculate} isMobile={isMobile} />
-        </section>
-
-        <section className="section" id="collection" aria-label="Collection section">
-          <div className="awareness-grid">
-            <div className="awareness-card">
-              <h3>FIRST-FLUSH DIVERSION</h3>
+          <div className="section-content">
+            <div className="section-header">
+              <span className="section-eyebrow">Estimate Your Potential</span>
+              <h2>Calculate Harvest</h2>
               <p>
-                The first-flush arrangement helps divert the initial runoff that may contain
-                accumulated dust and debris from the roof, ensuring cleaner water flow.
+                Enter your roof details to estimate how much rainwater you could harvest.
+                Results are preliminary estimates for educational purposes.
               </p>
             </div>
-            <div className="awareness-card">
-              <h3>FILTRATION</h3>
-              <p>
-                Suitable filtration helps reduce suspended impurities before storage. The
-                appropriate design depends on intended use and local requirements.
-              </p>
+            <div className="calculator-grid">
+              <div className="calculator-form">
+                <CalculatorForm
+                  onCalculate={handleCalculate}
+                  onClose={handleCloseCalculator}
+                  isMobile={isMobile}
+                />
+                {showResult && (
+                  <ResultDisplay
+                    calculation={calculation}
+                    onClose={handleCloseResult}
+                    isMobile={isMobile}
+                  />
+                )}
+              </div>
+              <div className="calculator-visual">
+                <StorageTank3D
+                  litres={calculation?.litres || 0}
+                  kilolitres={calculation?.kilolitres || 0}
+                  storageCapacity={calculation?.storageCapacity || 10000}
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="section storage-section" id="storage" aria-label="Storage section">
-          <StorageTankScene
-            litres={calculation?.litres || 0}
-            kilolitres={calculation?.kilolitres || 0}
-            storageCapacity={calculation?.storageCapacity || 10000}
-          />
-        </section>
-
-        <section className="section awareness-section" id="awareness" aria-label="Awareness section">
+        <section className="section" id="awareness" aria-label="Awareness section">
           <AwarenessSection />
         </section>
 
@@ -184,37 +316,51 @@ export default function App() {
         <section className="section about-section" id="about" aria-label="About section">
           <AboutSection />
         </section>
-      </main>
 
-      <footer className="footer">
-        <div className="footer-container">
-          <div className="footer-brand">
-            <h3>RHAT</h3>
-            <p>Rainwater Harvesting Tool</p>
-          </div>
-          <div className="footer-links">
-            <h4>Navigation</h4>
-            <ul>
-              <li><a href="#hero">Home</a></li>
-              <li><a href="#calculator">Calculator</a></li>
-              <li><a href="#awareness">Awareness</a></li>
-              <li><a href="#survey">Survey</a></li>
-              <li><a href="#about">About</a></li>
-            </ul>
-          </div>
-          <div className="footer-links">
-            <h4>Legal</h4>
-            <ul>
-              <li><a href="#">Privacy Policy</a></li>
-              <li><a href="#">Terms of Use</a></li>
-            </ul>
+        <footer className="footer">
+          <div className="footer-container">
+            <div className="footer-brand">
+              <h3>RHAT</h3>
+              <p>
+                Rainwater Harvesting Feasibility &amp; Awareness Tool — an educational
+                preliminary feasibility tool for rooftop rainwater harvesting.
+              </p>
+            </div>
+            <div className="footer-links">
+              <h4>Navigation</h4>
+              <ul>
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#calculator">Calculator</a></li>
+                <li><a href="#awareness">Awareness</a></li>
+                <li><a href="#survey">Survey</a></li>
+                <li><a href="#about">About</a></li>
+              </ul>
+            </div>
+            <div className="footer-links">
+              <h4>System Stages</h4>
+              <ul>
+                <li><a href="#rain">Rain</a></li>
+                <li><a href="#rooftop">Rooftop</a></li>
+                <li><a href="#collection">Collection</a></li>
+                <li><a href="#first-flush">First Flush</a></li>
+                <li><a href="#filtration">Filtration</a></li>
+                <li><a href="#storage">Storage</a></li>
+              </ul>
+            </div>
+            <div className="footer-links">
+              <h4>Legal</h4>
+              <ul>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Use</a></li>
+              </ul>
+            </div>
           </div>
           <div className="footer-bottom">
-            <p>RHAT • Rainwater Harvesting Feasibility & Awareness Tool • Every drop has a purpose.</p>
+            <p>RHAT • Rainwater Harvesting Feasibility &amp; Awareness Tool • Every drop has a purpose.</p>
             <p>Department of Computer Science and Engineering • Proudhadevaraya Institute of Technology • 2026–2027</p>
           </div>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </StrictMode>
   )
 }

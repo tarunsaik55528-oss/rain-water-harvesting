@@ -58,7 +58,7 @@ export default function CalculatorForm({ onCalculate, onClose, isMobile }) {
   }
 
   return (
-    <div className="calculator-card" role="dialog" aria-label="Rainwater Harvesting Calculator">
+    <div className="calculator-form" role="dialog" aria-label="Rainwater Harvesting Calculator">
       <h3>Rainwater Harvesting Calculator</h3>
 
       <form onSubmit={handleSubmit} noValidate>
@@ -230,10 +230,10 @@ export default function CalculatorForm({ onCalculate, onClose, isMobile }) {
 
         <button
           type="submit"
-          className="calc-btn"
+          className="btn-calculate"
           aria-label="Calculate Potential"
         >
-          CALCULATE POTENTIAL
+          Calculate Harvest
         </button>
       </form>
 

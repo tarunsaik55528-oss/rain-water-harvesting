@@ -1,79 +1,107 @@
-import { useState, useRef, useEffect } from 'react'
-import { useMousePosition } from '../hooks/useMousePosition'
-import { useKeyboardControls } from '../hooks/useKeyboardControls'
-import { useTouchInteraction } from '../hooks/useTouchInteraction'
+import { useState, useEffect } from 'react'
 
-export default function Navbar({ onCalculateClick, isMobile, setIsMobile }) {
+export default function Navbar({ activeSection, onCalculateClick, isMobile }) {
   const [isOpen, setIsOpen] = useState(false)
-  const mouseX = useMousePosition().x
-  const mouseY = useMousePosition().y
-  const [scrolled, setScrolled] = useState(false)
-
-  // Handle keyboard navigation
-  useKeyboardControls((key) => {
-    if (key === 'Escape') {
-      setIsOpen(false)
-    }
-  }, [])
-
-  // Handle touch interactions
-  useTouchInteraction({
-    onTap: () => {},
-  }, [])
-
-  const handleCalculateClick = () => {
-    onCalculateClick()
-  }
-
-  const handleScroll = () => {
-    const shouldScroll = window.scrollY > 100
-    setScrolled(shouldScroll)
-    setIsOpen(shouldScroll && isMobile)
-  }
-
-  useEffect(() => {
-    const handleScrollEvent = () => handleScroll()
-    window.addEventListener('scroll', handleScrollEvent)
-    return () => window.removeEventListener('scroll', handleScrollEvent)
-  }, [isMobile])
 
   const toggleMenu = () => {
     setIsOpen(!isOpen)
-    if (isMobile) {
-      setIsMobile(true)
+  }
+
+  const handleCalculateClick = () => {
+    onCalculateClick()
+    setIsOpen(false)
+  }
+
+  const scrollToSection = (id) => {
+    setIsOpen(false)
+    const element = document.getElementById(id)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
     }
   }
 
   return (
-    <nav className={`navbar ${isOpen ? 'scrolled' : ''}`}>
+    <nav className="navbar" aria-label="Main navigation">
       <div className="navbar-container">
         <div className="logo">
-          <a href="#hero">
-            <span className="logo-icon">RHAT</span>
-            <span className="logo-text">Rainwater Harvesting Tool</span>
+          <a href="#hero" className="logo-link" onClick={() => setIsOpen(false)}>
+            <span className="logo-icon">R</span>
+            <span className="logo-text">RHAT</span>
           </a>
         </div>
 
-        <div className="mobile-toggle" onClick={toggleMenu}>
-          <span>☰</span>
+        <div className="nav-links" aria-label="Navigation links">
+          <ul>
+            <li>
+              <a
+                href="#hero"
+                className={activeSection === 'hero' ? 'active' : ''}
+                onClick={() => scrollToSection('hero')}
+              >
+                Home
+              </a>
+            </li>
+            <li>
+              <a
+                href="#rain"
+                className={activeSection === 'rain' ? 'active' : ''}
+                onClick={() => scrollToSection('rain')}
+              >
+                Experience
+              </a>
+            </li>
+            <li>
+              <a
+                href="#calculator"
+                className={activeSection === 'calculator' ? 'active' : ''}
+                onClick={() => scrollToSection('calculator')}
+              >
+                Calculator
+              </a>
+            </li>
+            <li>
+              <a
+                href="#awareness"
+                className={activeSection === 'awareness' ? 'active' : ''}
+                onClick={() => scrollToSection('awareness')}
+              >
+                Awareness
+              </a>
+            </li>
+            <li>
+              <a
+                href="#survey"
+                className={activeSection === 'survey' ? 'active' : ''}
+                onClick={() => scrollToSection('survey')}
+              >
+                Survey
+              </a>
+            </li>
+            <li>
+              <a
+                href="#about"
+                className={activeSection === 'about' ? 'active' : ''}
+                onClick={() => scrollToSection('about')}
+              >
+                About
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <ul className={`nav-links ${isOpen ? 'open' : ''}`}>
-          <li><a href="#hero" onClick={() => setIsOpen(false)}>Home</a></li>
-          <li><a href="#calculator" onClick={() => setIsOpen(false)}>Calculator</a></li>
-          <li><a href="#awareness" onClick={() => setIsOpen(false)}>Awareness</a></li>
-          <li><a href="#survey" onClick={() => setIsOpen(false)}>Survey</a></li>
-          <li><a href="#about" onClick={() => setIsOpen(false)}>About</a></li>
-          <li>
-            <button
-              className="calc-btn"
-              onClick={handleCalculateClick}
-              aria-label="Calculate Potential"
-            >
-              Calculate
-            </button>
-          </li>
-        </ul>
+        <div className="nav-actions">
+          <button className="btn-nav" onClick={handleCalculateClick} aria-label="Calculate harvest">
+            Calculate Harvest
+          </button>
+          <button
+            className="mobile-toggle"
+            onClick={toggleMenu}
+            aria-expanded={isOpen}
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+        </div>
       </div>
     </nav>
   )
