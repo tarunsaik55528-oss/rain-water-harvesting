@@ -47,7 +47,7 @@ export default function StorageTankScene({ litres, kilolitres, storageCapacity }
       <h3>WebGL Not Available</h3>
       <p>Interactive 3D mode is unavailable on this device.</p>
       <p>The full calculator and project information remain available.</p>
-      <button onClick={() => window.location.hash = '#calculator'}">
+      <button onClick={() => { window.location.hash = '#calculator'; }}>
         Go to Calculator
       </button>
     </div>

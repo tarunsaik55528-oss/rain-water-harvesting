@@ -1,5 +1,6 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useMemo } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { InstancedMesh } from 'three'
 import { OrbitControls } from '@react-three/drei'
 import { useMousePosition } from '../hooks/useMousePosition'
 
@@ -41,13 +42,34 @@ export default function RooftopScene() {
     }
   }, [])
 
+  const { x: mouseX, y: mouseY } = useMousePosition()
+
+  // Rain particle system data
+  const rainPositions = useMemo(() => {
+    const positions = new Float32Array(5000 * 3)
+    for (let i = 0; i < 5000; i++) {
+      positions[i * 3 + 0] = (Math.random() - 0.5) * 200
+      positions[i * 3 + 1] = Math.random() * 200
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 200
+    }
+    return positions
+  }, [])
+
+  const rainColors = useMemo(() => {
+    const colors = new Float32Array(5000 * 1)
+    for (let i = 0; i < 5000; i++) {
+      colors[i] = 0.05 + Math.random() * 0.1
+    }
+    return colors
+  }, [])
+
   // Fallback content when WebGL fails
   const fallback = () => (
     <div className="webgl-fallback">
       <h3>WebGL Not Available</h3>
       <p>Interactive 3D mode is unavailable on this device.</p>
       <p>The full calculator and project information remain available.</p>
-      <button onClick={() => window.location.hash = '#calculator'}">
+      <button onClick={() => { window.location.hash = '#calculator'; }}>
         Go to Calculator
       </button>
     </div>
@@ -102,49 +124,17 @@ export default function RooftopScene() {
           </mesh>
 
           {/* Rain particles */}
-          <InstancedMesh count={5000}>
+          <InstancedMesh count={5000} args={[5000, 1]}>
             <bufferAttribute
-              array=new Float32Array([
-                ...Array(5000).flatMap((_, i) => [
-                  (Math.random() - 0.5) * 200,
-                  Math.random() * 200,
-                  (Math.random() - 0.5) * 200
-                ])
-              ])
-              itemSize = 3
-            >
-              <bufferAttribute
-                array=new Float32Array([
-                  ...Array(5000).flatMap((_, i) => [0.05 + Math.random() * 0.1])
-                ])
-              itemSize = 1
-            >
-              <bufferAttribute
-                array=new Float32Array([
-                  ...Array(5000).flatMap((_, i) => [0.05 + Math.random() * 0.1])
-                ])
-              itemSize = 1
-            >
-              <bufferAttribute
-                array=new Float32Array([
-                  ...Array(5000).flatMap((_, i) => [0.05 + Math.random() * 0.1])
-                ])
-              itemSize = 1
-            >
-              <primitive
-                positions={new Float32Array([
-                  0, 0, 0,
-                  0, 0, 0.2,
-                  0.2, 0, 0,
-                  0, 0.2, 0.2,
-                  0.2, 0, 0.2,
-                  0.2, 0.2, 0.2
-                ])}
-                colors={new Float32Array([
-                  ...Array(5000).flatMap((_) => [0, 100, 200])
-                ])}
-              />
-            </InstancedMesh>
+              attach="attributes-position"
+              array={rainPositions}
+              itemSize={3}
+            />
+            <bufferAttribute
+              attach="attributes-instanceColor"
+              array={rainColors}
+              itemSize={1}
+            />
           </InstancedMesh>
         </Canvas>
       </CanvasErrorBoundary>
