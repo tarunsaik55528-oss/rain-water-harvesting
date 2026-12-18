@@ -1,5 +1,5 @@
-import React, { useRef, useEffect, useFrame } from 'react'
-import { Canvas } from '@react-three/fiber'
+import React, { useRef, useEffect } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
 // TankContent runs entirely inside a <Canvas> parent — useFrame is safe here
@@ -72,7 +72,7 @@ function TankContent({ fillPercentage }) {
 }
 
 // Main StorageTank component — Canvas wrapper ensures useFrame safety
-export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
+export function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
   const fillPercentage = storageCapacity > 0 ? Math.min((litres / storageCapacity) * 100, 100) : 0
 
   return (
@@ -85,3 +85,5 @@ export default function StorageTank3D({ litres = 0, kilolitres = 0, storageCapac
     </Canvas>
   )
 }
+
+export default StorageTank3D

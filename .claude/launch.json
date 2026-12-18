@@ -4,6 +4,12 @@
     {
       "name": "render-live",
       "url": "https://rain-water-harvesting-v9u4.onrender.com"
+    },
+    {
+      "name": "local-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview", "--", "--host", "0.0.0.0", "--port", "4175"],
+      "port": 4175
     }
   ]
 }
