@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useState } from 'react'
+import React, { useRef, useMemo, useState, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { CanvasErrorBoundary } from './WebGLFallback'
@@ -194,34 +194,19 @@ function Lights() {
 }
 
 // ==========================================
-// MAIN HERO CANVAS WITH RAIN/BECOMES/RESOURCE ANIMATION
+// MAIN HERO COMPONENT
 // ==========================================
 
 export default function Hero3D({ onCalculateClick }) {
-  // Typography animation state — cycles through RAIN → BECOMES → RESOURCE
+  // Use standard React state + setInterval for DOM typography animation outside Canvas
   const [typographyPhase, setTypographyPhase] = useState(0)
 
-  useFrame((state, delta) => {
-    const clock = state.clock
-    if (clock) {
-      const cycleProgress = (clock.getElapsedTime() * 0.2) % 1
-      setTypographyPhase(Math.floor(cycleProgress * 3))
-    }
-  })
-
-  const InnerCanvas = () => (
-    <Canvas
-      shadows
-      camera={{ position: [0, 25, 40], fov: 45 }}
-      gl={{ antialias: true, alpha: true }}
-    >
-      <Lights />
-      <RainSystem count={2500} rainSpeed={1.5} wind={0.08} />
-      <RooftopSurface />
-      <GutterSystem />
-      <StorageTank fillPercentage={35} />
-    </Canvas>
-  )
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTypographyPhase((prev) => (prev + 1) % 3)
+    }, 3000)
+    return () => clearInterval(interval)
+  }, [])
 
   const typographyLabels = ['RAIN', 'BECOMES', 'RESOURCE']
   const typographySubtitles = [
@@ -249,7 +234,17 @@ export default function Hero3D({ onCalculateClick }) {
         </div>
       }
     >
-      <InnerCanvas />
+      <Canvas
+        shadows
+        camera={{ position: [0, 25, 40], fov: 45 }}
+        gl={{ antialias: true, alpha: true }}
+      >
+        <Lights />
+        <RainSystem count={2500} rainSpeed={1.5} wind={0.08} />
+        <RooftopSurface />
+        <GutterSystem />
+        <StorageTank fillPercentage={35} />
+      </Canvas>
 
       {/* Cinematic "RAIN/BECOMES/RESOURCE" typography */}
       <div className="hero-typography" style={{
@@ -271,8 +266,7 @@ export default function Hero3D({ onCalculateClick }) {
             letterSpacing: '-0.08em',
             background: 'linear-gradient(135deg, #3B82F6, #67C3F7)',
             WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            letterSpacing: '-0.08em'
+            WebkitTextFillColor: 'transparent'
           }}
         >
           {typographyLabels.map((label, i) =>
@@ -318,7 +312,8 @@ export default function Hero3D({ onCalculateClick }) {
             flexDirection: 'column',
             gap: '1rem',
             alignItems: 'center',
-            marginTop: '2rem'
+            marginTop: '2rem',
+            pointerEvents: 'auto'
           }}
         >
           <button
