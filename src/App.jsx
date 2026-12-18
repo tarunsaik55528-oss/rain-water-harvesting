@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import Hero3D from './components/scenes/Hero3D'
 import System3D from './components/scenes/System3D'
 import StorageTank3D from './components/scenes/StorageTank3D'
+import { Canvas } from '@react-three/fiber'
 import Navbar from './components/Navbar'
 import CalculatorForm from './components/CalculatorForm'
 import ResultDisplay from './components/ResultDisplay'
@@ -264,11 +265,13 @@ export default function App() {
               </div>
               <div className="system-visual">
                 <span className="system-number">06</span>
-                <StorageTank3D
-                  litres={calculation?.litres || 0}
-                  kilolitres={calculation?.kilolitres || 0}
-                  storageCapacity={calculation?.storageCapacity || 10000}
-                />
+                <Canvas camera={{ position: [0, 10, 30], fov: 45 }} gl={{ antialias: true, alpha: true }} shadows>
+                  <StorageTank3D
+                    litres={calculation?.litres || 0}
+                    kilolitres={calculation?.kilolitres || 0}
+                    storageCapacity={calculation?.storageCapacity || 10000}
+                  />
+                </Canvas>
               </div>
             </div>
           </div>
@@ -302,11 +305,13 @@ export default function App() {
                 )}
               </div>
               <div className="calculator-visual">
-                <StorageTank3D
-                  litres={calculation?.litres || 0}
-                  kilolitres={calculation?.kilolitres || 0}
-                  storageCapacity={calculation?.storageCapacity || 10000}
-                />
+                <Canvas camera={{ position: [0, 10, 30], fov: 45 }} gl={{ antialias: true, alpha: true }} shadows>
+                  <StorageTank3D
+                    litres={calculation?.litres || 0}
+                    kilolitres={calculation?.kilolitres || 0}
+                    storageCapacity={calculation?.storageCapacity || 10000}
+                  />
+                </Canvas>
               </div>
             </div>
           </div>

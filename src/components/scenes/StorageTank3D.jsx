@@ -1,9 +1,10 @@
-import React, { useRef, useEffect } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import React, { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
-// TankContent runs entirely inside a <Canvas> parent — useFrame is safe here
-function TankContent({ fillPercentage }) {
+// StorageTank3D runs entirely inside a <Canvas> parent (from System3D) — useFrame is safe here
+export function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
+  const fillPercentage = storageCapacity > 0 ? Math.min((litres / storageCapacity) * 100, 100) : 0
   const tankRef = useRef()
   const waterRef = useRef()
 
@@ -11,11 +12,8 @@ function TankContent({ fillPercentage }) {
     if (!waterRef.current) return
     const targetY = (fillPercentage / 100) * 10 - 5
     const currentY = waterRef.current.position.y
-    // Smooth interpolation toward target fill level
     waterRef.current.position.y += (targetY - currentY) * 0.04
-    // Scale the water surface to match fill percentage
     waterRef.current.scale.y = Math.max(0.005, fillPercentage / 100)
-    // Subtle water movement animation
     waterRef.current.rotation.z = Math.sin(Date.now() * 0.002) * 0.02
   })
 
@@ -68,21 +66,6 @@ function TankContent({ fillPercentage }) {
         </mesh>
       )}
     </>
-  )
-}
-
-// Main StorageTank component — Canvas wrapper ensures useFrame safety
-export function StorageTank3D({ litres = 0, kilolitres = 0, storageCapacity = 10000 }) {
-  const fillPercentage = storageCapacity > 0 ? Math.min((litres / storageCapacity) * 100, 100) : 0
-
-  return (
-    <Canvas
-      camera={{ position: [0, 10, 30], fov: 45 }}
-      gl={{ antialias: true, alpha: true }}
-      shadows
-    >
-      <TankContent fillPercentage={fillPercentage} />
-    </Canvas>
   )
 }
 
