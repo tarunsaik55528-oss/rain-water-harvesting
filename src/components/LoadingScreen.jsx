@@ -1,11 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
-import { useGLTF } from '@react-three/drei'
 
 export function LoadingScreen() {
   const [loaded, setLoaded] = useState(false)
-  const loader = useGLTF('/droplet.glb')
 
   useEffect(() => {
     // Simulate loading based on actual readiness
